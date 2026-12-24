@@ -1,0 +1,9 @@
+user,strategy,gross_mean,gross_max,net_mean,opposite_sign_months,months
+evening,Best mix,2.42,3.97,1.35,10,16
+evening,Cost-at-risk mix,2.77,4.94,1.43,13,16
+flat,Best mix,1.03,1.08,1.03,0,16
+flat,Cost-at-risk mix,1.04,1.11,1.04,0,16
+solar,Best mix,1.37,2.63,0.62,16,16
+solar,Cost-at-risk mix,1.24,2.02,0.57,16,16
+two_shift,Best mix,1.08,1.77,0.95,6,16
+two_shift,Cost-at-risk mix,1.06,1.74,0.98,4,16

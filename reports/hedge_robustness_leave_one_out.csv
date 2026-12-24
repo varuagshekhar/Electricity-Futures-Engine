@@ -1,0 +1,5 @@
+user,winner,MCX_min,NSE_min,MCX_max,NSE_max,months_that_flip_winner,flip_months
+evening,MCX,24.75,1.80,45.43,22.14,0,
+flat,MCX,78.51,16.65,93.33,45.86,0,
+solar,NSE,7.12,49.84,28.63,61.25,0,
+two_shift,MCX,40.65,46.52,70.65,55.93,1,Sep 2026

@@ -30,41 +30,62 @@ caption{padding-bottom:3pt;font-weight:bold}.eq{text-align:center;font-style:ita
 <figure><img src="../reports/figures/01_daily_shape_by_year.png" alt="Average price by hour for each year, showing a deepening midday trough"><figcaption>Figure 1. The midday price trough deepened every year.</figcaption></figure>
 
 <h2>3. How the two contracts settle</h2>
-<p>NSE publishes its rule: average prices within each day weighted by volume, across three power exchanges, then average the days equally. MCX's specification says only "volume weighted average" of IEX prices. I tested candidate rules against MCX's 16 official settlements. One fits all of them to within 0.02%: a <i>simple</i> average within each day, with <i>days</i> weighted by volume.</p>
+<p>NSE publishes its rule: average prices within each day weighted by volume, across three power exchanges, then average the days equally. MCX's specification says only "volume weighted average" of IEX prices. I tested candidate rules against MCX's 16 official settlements. One fits all of them to within 0.02%: a <i>simple</i> average within each day, with <i>days</i> weighted by volume. Every other candidate misses by more than 1% on average (Table 2). I froze this rule on 24 December 2026; each MCX settlement published after that date is an out-of-sample test of it.</p>
 <p class="eq">MCX = &Sigma;<sub>d</sub> V<sub>d</sub> &middot; mean<sub>t</sub>(P<sub>dt</sub>) / &Sigma;<sub>d</sub> V<sub>d</sub> &nbsp;&nbsp;&nbsp;&nbsp; NSE = mean<sub>d</sub> [ &Sigma;<sub>t</sub> P<sub>dt</sub>V<sub>dt</sub> / &Sigma;<sub>t</sub> V<sub>dt</sub> ]</p>
 <p>The difference is large because busy hours are now cheap hours. In 2026 IEX traded about 10,500 MW at noon and 4,200 MW at 7 pm. Weighting hours by volume therefore pulls NSE's settlement toward midday prices. NSE settled at 95% to 105% of MCX until March 2026, then at 68% to 85%.</p>
+<table><caption>Table 2. Candidate settlement formulas against 16 official settlements (IEX data)</caption>
+<tr><th>Formula</th><th>MCX: mean / max error</th><th>NSE: mean / max error</th></tr>
+<tr><td>A. Simple average of all blocks</td><td>1.24% / 6.85%</td><td>18.4% / 48.4%</td></tr>
+<tr><td>B. Volume-weighted average of all blocks</td><td>13.7% / 32.4%</td><td>0.81% / 2.10%</td></tr>
+<tr><td>C. Simple average of daily volume-weighted prices (NSE's rule)</td><td>13.7% / 31.9%</td><td>0.81% / 1.71%</td></tr>
+<tr><td>D. Days weighted by volume, simple average within each day</td><td><b>0.005% / 0.018%</b></td><td>17.6% / 46.2%</td></tr></table>
+<p>For NSE, B and C cannot be told apart with IEX data alone; NSE's published rule is C, computed over three exchanges, which explains the remaining 0.8%.</p>
 <figure><img src="../reports/figures/05_settlement_gap.png" alt="MCX and NSE settlement prices by month, separating in 2026"><figcaption>Figure 2. Settlements computed from IEX prices (lines) and official settlements (dots). The label compares the two formulas on IEX data; using official figures, the September 2026 gap is 46%.</figcaption></figure>
+
+<h3>Where the gap comes from</h3>
+<p>The gap between the two settlements splits exactly into four parts, each with a direct meaning:</p>
+<p class="eq">MCX &minus; NSE = (MCX &minus; rule) + (rule &minus; A) + (A &minus; C) + (C &minus; NSE)</p>
+<p>The first is the error of the frozen rule (under Rs 1). The second, the effect of weighting <i>days</i> by volume, equals the covariance between daily prices and daily volumes divided by average daily volume. The third, the effect of weighting <i>hours</i> by volume, equals minus the average within-day covariance of price and volume divided by average volume. The fourth is NSE's use of three exchanges rather than IEX alone. Since launch, the within-day term accounts for 89% of the total movement, the across-day term for 7% and the exchange mix for 3.5% (Figure 3). Over all 57 months since April 2022, the within-day term grows with the share of blocks at the price ceiling (rank correlation 0.57) and with a deeper midday trough relative to the evening (&minus;0.67). These are associations, not causes.</p>
+<figure><img src="../reports/figures/11_settlement_attribution.png" alt="Monthly MCX minus NSE gap split into within-day, across-day and exchange-mix effects"><figcaption>Figure 3. The MCX&ndash;NSE gap by source. Before launch, MCX is its rule applied to IEX data.</figcaption></figure>
 
 <h2>4. Method</h2>
 <h3>Price and volume model</h3>
 <p>The hedge needs an expectation of prices by hour. Log hourly price is modelled as a monthly level, a typical daily shape, and daily and hourly shocks that fade (half-lives of about 1.6 days and 3 hours). A second state represents hours at the price ceiling; it is persistent and more likely in expensive months. Shocks are resampled from history, not assumed normal. Volume is modelled given price. The hot loops run in C++, about 5 to 9 times faster than NumPy for a full month, and match a Python reference to within 10<sup>-9</sup>.</p>
 <p>Fitted to June 2026 and tested on July to November, the price model met both of its preset targets: 81% of actual daily averages fell inside its 90% band (target 80 to 97%), and its share of hours at the ceiling was off by 3.8 points on average (target 5). It was too narrow in the two most capped months, September and October.</p>
 <h3>Backtest</h3>
-<p>For each month I stand on the day before delivery and use only data available then. A user's <i>surprise</i> is the price realised after hedging minus the price expected that day. Futures gains use the last traded price before delivery and the official settlement. I report the reduction in root mean square surprise, with 95% ranges from resampling months. Four users are considered: a round-the-clock factory, a two-shift factory (6 am to 10 pm), an evening buyer (5 to 11 pm) and a solar plant. The loads are synthetic.</p>
+<p>For each month I take the decision on the date of the last futures trade before delivery (one to three days before, because of weekends and holidays) and use only data available on that date, including the forecast errors of months already complete. A user's <i>surprise</i> is the price realised after hedging minus the price expected that day. Futures gains use the last traded price before delivery and the official settlement. I report the reduction in root mean square surprise, with 95% ranges from resampling months. Four users are considered: a round-the-clock factory, a two-shift factory (6 am to 10 pm), an evening buyer (5 to 11 pm) and a solar plant. The loads are synthetic.</p>
 <p>Three kinds of hedge are compared: one MWh of futures per MWh of energy; the mix of both contracts with the least simulated variance; and the mix with the least simulated 95% cost-at-risk.</p>
 
 <h2>5. Results</h2>
 <h3>5.1 Do futures carry a premium?</h3>
 <p>On the last trade before delivery, futures stood 1.0% above final settlement on MCX (95% range -6.2% to +8.7%) and 5.3% above on NSE (-0.9% to +11.4%). Neither differs reliably from zero. With 16 contracts, only a premium of about 9 to 11% would be detected dependably, so a modest premium cannot be ruled out.</p>
-<figure><img src="../reports/figures/07_risk_premium.png" alt="Premium by contract month for MCX and NSE"><figcaption>Figure 3. Futures price over final settlement, by contract.</figcaption></figure>
+<figure><img src="../reports/figures/07_risk_premium.png" alt="Premium by contract month for MCX and NSE"><figcaption>Figure 4. Futures price over final settlement, by contract.</figcaption></figure>
 <h3>5.2 Who does each contract protect?</h3>
-<table><caption>Table 2. Share of price surprise removed, one-for-one hedge, 16 contracts</caption>
+<table><caption>Table 3. Share of price surprise removed, one-for-one hedge, 16 contracts</caption>
 <tr><th>User</th><th>Unhedged surprise</th><th>MCX</th><th>NSE</th><th>NSE minus MCX (95% range)</th></tr>
 <tr><td>24x7 factory</td><td>Rs 746/MWh</td><td><b>87%</b></td><td>35%</td><td>-52 points (-94 to -38)</td></tr>
-<tr><td>Two-shift factory</td><td>Rs 677/MWh</td><td>60%</td><td>52%</td><td>-8 points (-30 to +35)</td></tr>
+<tr><td>Two-shift factory</td><td>Rs 677/MWh</td><td>60%</td><td>52%</td><td>-8 points (-30 to +34)</td></tr>
 <tr><td>Evening buyer</td><td>Rs 865/MWh</td><td><b>39%</b></td><td>17%</td><td>-22 points (-41 to -10)</td></tr>
-<tr><td>Solar plant</td><td>Rs 627/MWh</td><td>19%</td><td><b>57%</b></td><td>+38 points (+19 to +66)</td></tr></table>
+<tr><td>Solar plant</td><td>Rs 628/MWh</td><td>19%</td><td><b>57%</b></td><td>+38 points (+19 to +66)</td></tr></table>
 <p>The pattern follows from Section 3. A hedge works when the contract weights hours as the user does. MCX counts every hour equally, like a round-the-clock factory. NSE leans toward busy midday hours, like a solar plant. The two-shift factory shows no clear winner.</p>
 <p>The solar and round-the-clock rankings hold when expected prices come from last month's pattern instead of the model, when September 2026 is left out, and in a replay of the 13 months before launch with forecasts in place of futures prices. In that replay the exchanges are closer, because their settlements had not yet separated. The evening result is weaker: before launch, MCX removed only 5% of the evening buyer's surprise.</p>
+<p>Three further checks address how the comparison is built. First, the expected price is centred on the MCX futures price, which could favour MCX. A check that uses no expected price at all, the distance between each user's realised price and each settlement, gives the same winners for the round-the-clock factory, the evening buyer and the solar plant. Second, leaving out any single month never changes the winner for those three users; for the two-shift factory, leaving out September 2026 does. Third, the choice of exchange mattered only after the settlements split (Table 4).</p>
+<table><caption>Table 4. Share of price surprise removed before and after April 2026 (8 months each)</caption>
+<tr><th>User</th><th>Aug 2025 &ndash; Mar 2026: MCX / NSE</th><th>Apr &ndash; Nov 2026: MCX / NSE</th></tr>
+<tr><td>24x7 factory</td><td>94% / 75%</td><td>85% / 26%</td></tr>
+<tr><td>Two-shift factory</td><td>80% / 72%</td><td>54% / 45%</td></tr>
+<tr><td>Evening buyer</td><td>21% / 19%</td><td>54% / 15%</td></tr>
+<tr><td>Solar plant</td><td>60% / 61%</td><td>0% / 55%</td></tr></table>
 <h3>5.3 Optimised hedges did worse</h3>
-<table><caption>Table 3. Share of price surprise removed</caption><tr><th>User</th><th>Better contract, one-for-one</th><th>Least-variance mix</th><th>Cost-at-risk mix</th></tr>
+<table><caption>Table 5. Share of price surprise removed</caption><tr><th>User</th><th>Better contract, one-for-one</th><th>Least-variance mix</th><th>Cost-at-risk mix</th></tr>
 <tr><td>24x7 factory</td><td>87%</td><td>66%</td><td>64%</td></tr><tr><td>Two-shift factory</td><td>60%</td><td>58%</td><td>57%</td></tr>
-<tr><td>Evening buyer</td><td>39%</td><td>17%</td><td>17%</td></tr><tr><td>Solar plant</td><td>57%</td><td>32%</td><td>34%</td></tr></table>
+<tr><td>Evening buyer</td><td>39%</td><td>17%</td><td>14%</td></tr><tr><td>Solar plant</td><td>57%</td><td>32%</td><td>34%</td></tr></table>
 <p>The mixes look best inside the simulations and lose on real months. The model misjudges how prices in each part of the day move with the month's overall level. It advised selling 0.59 MWh of NSE futures per MWh of solar output, where hindsight suggests about 1.1. The column of better contracts benefits from knowing which exchange won, but Section 3 predicts that choice for the round-the-clock and solar users.</p>
+<p>The mixes were also impractical. The evening buyer's least-variance mix averaged 2.4 MWh of futures (long one exchange, short the other) per MWh consumed, and up to 4.0 in September 2026. The solar plant's mix held opposite positions on the two exchanges in all 16 months. Positions that large add margin calls and exposure to the gap between the exchanges themselves.</p>
 
 <h2>6. Would new contracts help?</h2>
 <p>A web search in December 2026 found only monthly, all-hours contracts in India. I test two hypothetical additions that settle on the simple average IEX price in fixed hours: solar (9 am to 5 pm) and evening (6 pm to midnight). Given Section 5.3, hedge sizes use no model: the user's hourly pattern is fitted with the hours of an all-hours contract and the new one. A contract that does not exist has no market price, so I assume a fair one, consistent with that day's MCX price.</p>
-<figure><img src="../reports/figures/10_new_contracts.png" alt="Risk removed by the best existing contract and with a new contract"><figcaption>Figure 4. Price surprise removed today and with a contract for particular hours.</figcaption></figure>
+<figure><img src="../reports/figures/10_new_contracts.png" alt="Risk removed by the best existing contract and with a new contract"><figcaption>Figure 5. Price surprise removed today and with a contract for particular hours.</figcaption></figure>
 <p>The evening buyer's figure rises from 39% to 66% (gain of 27 points, range 6 to 53) and the solar plant's from 57% to 76% (18 points, range 8 to 34). The two-shift factory's gain of 6 points is not reliable. If existing contracts are also given fair prices, the comparison is 37% to 66% for the evening buyer and 40% to 76% for solar. Both gains appear in every check used in Section 5.2.</p>
 <p>The choice of hours matters. A buyer active from 4 to 10 pm gains almost nothing from a 6 pm to midnight contract (45% to 47%), while one active from 7 pm to midnight gains a great deal (19% to 71%). An exchange designing such a contract would need to know when its users consume.</p>
 
@@ -73,7 +94,8 @@ caption{padding-bottom:3pt;font-weight:bold}.eq{text-align:center;font-style:ita
 <li>Factory and buyer loads are synthetic. The solar plant has a typical-year shape, so the risk of cloudy months is excluded.</li>
 <li>The volume model was redesigned after its first version performed poorly on these same months. One-for-one hedge sizes do not use the model, and the check with expected prices taken from last month supports the rankings.</li>
 <li>Spreads, fees and margin funding are not deducted. A new contract could be thinly traded and unfairly priced.</li>
-<li>The MCX rule is inferred from published settlements, not confirmed by the exchange.</li></ul>
+<li>The MCX rule is inferred from published settlements, not confirmed by the exchange. It was frozen on 24 December 2026 so that later settlements can test it.</li>
+<li>All 16 contract months were seen while the method was developed, so they are a research sample, not an untouched test.</li></ul>
 
 <h2>8. Conclusion</h2>
 <p>Two contracts with nearly the same description protect different people. On this evidence, a round-the-clock user should look first at MCX and a solar plant at NSE, one for one, before trying anything more elaborate. Evening buyers face the largest surprises and have the weakest hedge, which makes an evening-peak contract the clearest gap in the market.</p>

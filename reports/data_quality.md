@@ -1,6 +1,6 @@
 # Data quality report
 
-Generated from data/clean on 2026-12-24 11:50.
+Generated from data/clean on 2026-12-24 15:27.
 
 | Result | Check | Detail |
 | --- | --- | --- |

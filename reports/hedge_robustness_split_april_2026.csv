@@ -1,0 +1,9 @@
+user,period,months,MCX_removed_%,NSE_removed_%,no_hedge_rms_rs
+evening,Aug 2025 - Mar 2026,8,20.75,19.08,763.99
+evening,Apr 2026 - Nov 2026,8,53.54,14.93,955.49
+flat,Aug 2025 - Mar 2026,8,93.62,75.06,542.05
+flat,Apr 2026 - Nov 2026,8,84.83,25.71,905.63
+solar,Aug 2025 - Mar 2026,8,60.25,60.57,572.17
+solar,Apr 2026 - Nov 2026,8,-0.34,55.35,679.55
+two_shift,Aug 2025 - Mar 2026,8,80.08,71.94,536.71
+two_shift,Apr 2026 - Nov 2026,8,53.90,45.05,793.05

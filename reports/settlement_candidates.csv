@@ -1,0 +1,9 @@
+official,formula,months,mean_abs_err_%,max_abs_err_%,rmse_rs,within_0.1%
+MCX,A simple average of all blocks,16,1.2431,6.8493,98.4423,1
+MCX,B volume-weighted average of all blocks,16,13.7396,32.4055,1018.4188,0
+MCX,C simple average of daily VWAPs (NSE rule),16,13.7394,31.8972,1009.0719,0
+MCX,D volume-weighted average of daily simple means (frozen MCX rule),16,0.0054,0.0181,0.2669,16
+NSE,A simple average of all blocks,16,18.4321,48.3608,1064.3001,0
+NSE,B volume-weighted average of all blocks,16,0.8118,2.1013,38.7360,3
+NSE,C simple average of daily VWAPs (NSE rule),16,0.8096,1.7109,35.1477,1
+NSE,D volume-weighted average of daily simple means (frozen MCX rule),16,17.6100,46.1603,1007.3164,0

@@ -8,9 +8,9 @@ Hedges use only data known then, real traded futures prices, and official settle
 | User | Surprise without hedge | MCX removes | NSE removes | NSE minus MCX (95% range) |
 | --- | --- | --- | --- | --- |
 | 24x7 factory | Rs 746/MWh | **87%** | 35% | -52 points (-94 to -38) |
-| Two-shift factory | Rs 677/MWh | 60% | 52% | -8 points (-30 to +35): no clear winner |
+| Two-shift factory | Rs 677/MWh | 60% | 52% | -8 points (-30 to +34): no clear winner |
 | Evening buyer, 17:00-23:00 | Rs 865/MWh | **39%** | 17% | -22 points (-41 to -10) |
-| Solar plant (seller) | Rs 627/MWh | 19% | **57%** | +38 points (+19 to +66) |
+| Solar plant (seller) | Rs 628/MWh | 19% | **57%** | +38 points (+19 to +66) |
 
 Figures are reductions in typical (root mean square) surprise. What is left is the hourly mismatch: about
 Rs 100/MWh for the 24x7 factory on MCX, Rs 270 for solar on NSE, and Rs 530 for the evening buyer on MCX.
@@ -23,7 +23,7 @@ Rs 100/MWh for the 24x7 factory on MCX, Rs 270 for solar on NSE, and Rs 530 for 
 | --- | --- | --- | --- |
 | 24x7 factory | 87% | 66% | 64% |
 | Two-shift factory | 60% | 58% | 57% |
-| Evening buyer | 39% | 17% | 17% |
+| Evening buyer | 39% | 17% | 14% |
 | Solar plant | 57% | 32% | 34% |
 
 In the simulations the mixes look best; on real months they do not. The model gets the link between the month's overall level
@@ -35,7 +35,7 @@ For the evening buyer it advised 1.6 on NSE; hindsight says about 0.9. Splitting
 | --- | --- | --- | --- | --- |
 | Main result | 87 / 35 | 60 / 52 | 39 / 17 | 19 / 57 |
 | Expected price without our model | 85 / 38 | 55 / 41 | 38 / 20 | 27 / 43 |
-| Without September 2026 | 79 / 17 | 41 / 46 | 25 / 2 | 7 / 50 |
+| Without September 2026 | 79 / 17 | 41 / 47 | 25 / 2 | 7 / 50 |
 | 13 months before launch (forecast replaces futures price) | 84 / 72 | 57 / 56 | 5 / -4 | 36 / 42 |
 
 A different random seed moves these by less than 1 point. The solar and 24x7 rankings hold in every check. Before launch
@@ -54,3 +54,29 @@ the exchanges were much closer, because the two settlement prices had not yet sp
 - Hedges are held from the day before delivery to settlement, with no rebalancing.
 
 Reproduce: `python -m src.hedging.backtest`, `python -m src.hedging.robustness`, `python -m src.hedging.figures`.
+
+## Refinements (24 December 2026)
+**Decision timing.** Each hedge is now decided on the date of the last futures trade used (1-3 days before delivery), with
+models fitted only on data up to that date and only forecast errors of complete months. Six of 16 months were affected.
+One-for-one results moved by at most 0.1 points; the evening buyer's cost-at-risk mix fell from 17% to 14%.
+
+**Budget-free check** (`hedge_robustness_basis.csv`). The expected price is centred on the MCX futures price, which could
+favour MCX. Measuring instead the distance between each user's realised price and each settlement (no expected price) gives
+the same winners: MCX for the 24x7 factory (Rs 98 vs 1,064/MWh) and evening buyer (Rs 2,414 vs 3,223, mostly a predictable
+offset), NSE for the solar plant (Rs 1,605 vs 2,427). The two-shift factory favours NSE on this measure, consistent with "no clear winner".
+
+**Leave one month out** (`hedge_robustness_leave_one_out.csv`). No single month changes the winner for the 24x7 factory,
+evening buyer or solar plant. For the two-shift factory, dropping September 2026 does.
+
+**Before vs after April 2026** (`hedge_robustness_split_april_2026.csv`, share removed, MCX / NSE)
+| User | Aug 2025 - Mar 2026 | Apr - Nov 2026 |
+| --- | --- | --- |
+| 24x7 factory | 94% / 75% | 85% / 26% |
+| Two-shift factory | 80% / 72% | 54% / 45% |
+| Evening buyer | 21% / 19% | 54% / 15% |
+| Solar plant | 60% / 61% | 0% / 55% |
+
+The exchanges were close to interchangeable until the settlements split; afterwards the choice decides most of the result.
+
+**Position sizes of the optimised mixes** (`hedge_robustness_position_size.csv`). Evening buyer: gross 2.4 MWh of futures
+per MWh on average (max 4.0), opposite positions in 10 of 16 months. Solar plant: opposite positions in all 16 months.

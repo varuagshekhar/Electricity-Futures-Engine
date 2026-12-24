@@ -15,7 +15,7 @@ import time
 STAGES = [
     ("Clean data", ["src.pipeline.build_dataset"]),
     ("Checks and price model", ["src.pipeline.quality_checks", "src.analysis.explore", "src.model.validate_price_model"]),
-    ("Valuation", ["src.valuation.risk_premium"]),
+    ("Valuation", ["src.valuation.risk_premium", "src.valuation.settlement_audit"]),
     ("Hedge backtest", ["src.hedging.backtest"]),
     ("Robustness and new contracts", ["src.hedging.robustness", "src.hedging.new_contracts", "src.valuation.figures"]),
     ("Hedge figures", ["src.hedging.figures"]),

@@ -1,0 +1,4 @@
+driver,months,pearson_r,pearson_p,spearman_rho,spearman_p
+price-volume correlation,56,-0.8097,0.0000,-0.9648,0.0000
+share of blocks at the cap,56,0.5957,0.0000,0.5541,0.0000
+midday / evening price ratio,56,-0.6163,0.0000,-0.6697,0.0000

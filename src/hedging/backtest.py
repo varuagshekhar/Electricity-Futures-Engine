@@ -45,9 +45,13 @@ def level_errors(simple: pd.Series, params: dict) -> pd.Series:
     return pd.Series(out)
 
 
-def scenarios(df, month, target_mcx: float, errors: np.ndarray, seed: int = 42, n: int = N_SCEN):
-    """Prices, volumes (n, days, 24) whose average MCX settlement equals target_mcx."""
-    end = month - pd.Timedelta(days=1)
+def scenarios(df, month, target_mcx: float, errors: np.ndarray, seed: int = 42, n: int = N_SCEN, asof=None):
+    """
+    Prices, volumes (n, days, 24) whose average MCX settlement equals target_mcx.
+    Models are fitted on data up to `asof`, the decision date: the date of the futures prices used,
+    so that no information after the trade enters the hedge (default: the day before delivery).
+    """
+    end = month - pd.Timedelta(days=1) if asof is None else pd.Timestamp(asof)
     pm = CapRegimePriceModel().fit(df, end); pm.rho = RHO
     vm = HourlyVolumeModel().fit(df, end)
     mult = np.exp(errors - errors.mean())
@@ -68,10 +72,10 @@ def hedge_ratios(x, S, seller) -> dict:
             "Best mix": min_variance(x, S), "Cost-at-risk mix": min_cvar(x, S, seller)}
 
 
-def one_month(df, solar, month, F, S_real, errors, sample, seed=42) -> tuple[list[dict], dict]:
-    p, v = scenarios(df, month, F[0], errors, seed)
+def one_month(df, solar, month, F, S_real, errors, sample, asof=None, seed=42) -> tuple[list[dict], dict]:
+    p, v = scenarios(df, month, F[0], errors, seed, asof=asof)
     S = np.c_[mcx_settlement(p, v), nse_settlement(p, v)]
-    profile = {"sample": sample, "month": month, "F_mcx": F[0], "F_nse": F[1], "S_mcx": S_real[0], "S_nse": S_real[1],
+    profile = {"sample": sample, "month": month, "decision_date": asof, "F_mcx": F[0], "F_nse": F[1], "S_mcx": S_real[0], "S_nse": S_real[1],
                "E_nse": S[:, 1].mean(), **{f"h{i:02d}": x for i, x in enumerate(p.mean(axis=(0, 1)))}}
     if np.isnan(F[1]):
         F = np.array([F[0], S[:, 1].mean()])
@@ -89,7 +93,7 @@ def one_month(df, solar, month, F, S_real, errors, sample, seed=42) -> tuple[lis
 
 
 def month_jobs(t: dict) -> list[tuple]:
-    """(month, futures prices, settlements, past forecast errors, sample) for every backtest month."""
+    """(month, futures prices, settlements, past forecast errors, sample, decision date) for every backtest month."""
     simple = t["daily"]["MCX"]
     params = calibrate(simple)
     errs = level_errors(simple, params)
@@ -99,11 +103,16 @@ def month_jobs(t: dict) -> list[tuple]:
     for m in pd.date_range("2024-07-01", "2026-11-01", freq="MS"):
         end, past = m - pd.Timedelta(days=1), errs[errs.index < m].to_numpy()
         if ("MCX", m) in t["settle"].index:
-            F = np.array([traded_price(t["futures"], ex, m, end)[1] for ex in ("MCX", "NSE")])
-            jobs.append((m, F, np.array([t["settle"]["MCX", m], t["settle"]["NSE", m]]), past, "live"))
+            hits = [traded_price(t["futures"], ex, m, end) for ex in ("MCX", "NSE")]
+            F = np.array([h[1] for h in hits])
+            asof = max(h[0] for h in hits)          # decide when both prices are known, not later
+            # a month's forecast error is known only once its last day-ahead price is (published the day before)
+            known = errs.index + pd.offsets.MonthEnd(0) <= asof + pd.Timedelta(days=1)
+            past = errs[known & (errs.index < m)].to_numpy()
+            jobs.append((m, F, np.array([t["settle"]["MCX", m], t["settle"]["NSE", m]]), past, "live", asof))
         else:
             F = np.array([forecast_month(simple, m, m, params["g"], params["tau"]), np.nan])
-            jobs.append((m, F, np.array([own.mcx[m], nse_ddr[m]]), past, "replay"))
+            jobs.append((m, F, np.array([own.mcx[m], nse_ddr[m]]), past, "replay", end))
     return jobs
 
 

@@ -1,0 +1,9 @@
+user,exchange,basis_rms_rs,basis_sd_rs,mean_offset_rs,better_on_rms,better_on_sd
+evening,MCX,2413.94,607.93,2336.14,True,True
+evening,NSE,3222.70,1138.93,3014.74,False,False
+flat,MCX,98.44,92.57,33.50,True,True
+flat,NSE,1064.30,790.98,712.10,False,False
+solar,MCX,2426.60,967.57,-2225.36,False,False
+solar,NSE,1604.76,427.55,-1546.76,True,True
+two_shift,MCX,725.11,629.89,-359.19,False,False
+two_shift,NSE,603.89,512.50,319.41,True,True

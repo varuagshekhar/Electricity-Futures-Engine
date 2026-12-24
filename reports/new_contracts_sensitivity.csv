@@ -1,15 +1,15 @@
 test,hours,removed,mcx_alone
-"solar plant, solar window","(8, 16)",80.35,
-"solar plant, solar window","(9, 17)",75.67,
-"solar plant, solar window","(10, 16)",66.84,
-"solar plant, solar window","(10, 18)",60.96,
-"evening buyer 17-23, evening window","(17, 22)",77.09,
+"solar plant, solar window","(8, 16)",80.36,
+"solar plant, solar window","(9, 17)",75.66,
+"solar plant, solar window","(10, 16)",66.83,
+"solar plant, solar window","(10, 18)",60.95,
+"evening buyer 17-23, evening window","(17, 22)",77.08,
 "evening buyer 17-23, evening window","(17, 23)",100.00,
-"evening buyer 17-23, evening window","(18, 22)",78.32,
-"evening buyer 17-23, evening window","(18, 24)",66.13,
-"evening buyer 17-23, evening window","(19, 23)",56.47,
-"evening contract 18-24, buyer hours","(16, 22)",47.41,44.69
-"evening contract 18-24, buyer hours","(17, 23)",66.13,38.64
-"evening contract 18-24, buyer hours","(18, 22)",59.68,19.24
-"evening contract 18-24, buyer hours","(16, 24)",73.64,50.25
-"evening contract 18-24, buyer hours","(19, 24)",70.60,18.83
+"evening buyer 17-23, evening window","(18, 22)",78.20,
+"evening buyer 17-23, evening window","(18, 24)",66.17,
+"evening buyer 17-23, evening window","(19, 23)",56.45,
+"evening contract 18-24, buyer hours","(16, 22)",47.54,44.83
+"evening contract 18-24, buyer hours","(17, 23)",66.17,38.63
+"evening contract 18-24, buyer hours","(18, 22)",59.83,19.30
+"evening contract 18-24, buyer hours","(16, 24)",73.66,50.18
+"evening contract 18-24, buyer hours","(19, 24)",70.55,18.78

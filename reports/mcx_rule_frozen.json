@@ -1,0 +1,8 @@
+{
+ "rule": "MCX = sum_d V_d * mean_t(P_dt) / sum_d V_d   (IEX DAM, 15-minute blocks, V = cleared volume)",
+ "frozen_on": "2026-12-24",
+ "in_sample_months": 16,
+ "out_of_sample": [],
+ "pending_predictions": {},
+ "note": "A prediction appears once a month's IEX data is complete; compare it with MCX's official DDR when published."
+}
