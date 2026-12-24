@@ -1,0 +1,12 @@
+test,paths,python_s,cpp_s,speedup_x,machine
+hourly AR(1) recursion,1000,0.0092,0.0042,2.1904,"Windows AMD64, 18 logical CPUs"
+capped-state chain,1000,0.006,0.0005,11.448,"Windows AMD64, 18 logical CPUs"
+level search (40 passes),1000,0.4006,0.0414,9.6664,"Windows AMD64, 18 logical CPUs"
+hourly AR(1) recursion,10000,0.1346,0.0127,10.572,"Windows AMD64, 18 logical CPUs"
+capped-state chain,10000,0.0314,0.0058,5.3922,"Windows AMD64, 18 logical CPUs"
+level search (40 passes),10000,3.9267,0.475,8.2665,"Windows AMD64, 18 logical CPUs"
+hourly AR(1) recursion,50000,0.7889,0.0544,14.5121,"Windows AMD64, 18 logical CPUs"
+capped-state chain,50000,0.2385,0.0391,6.1039,"Windows AMD64, 18 logical CPUs"
+level search (40 passes),50000,22.4953,2.492,9.027,"Windows AMD64, 18 logical CPUs"
+"full month, two-regime model",2000,1.9215,0.2134,9.0027,"Windows AMD64, 18 logical CPUs"
+"full month, two-regime model",20000,10.3437,2.1277,4.8614,"Windows AMD64, 18 logical CPUs"

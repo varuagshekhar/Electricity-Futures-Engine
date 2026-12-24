@@ -1,0 +1,20 @@
+{
+ "train_rows": 37248,
+ "train_from": "2022-04-01",
+ "train_to": "2026-06-30",
+ "phi_day": 0.629,
+ "phi_hour": 0.827,
+ "half_life_days": 1.49,
+ "half_life_hours": 3.66,
+ "daily_shock_sd": 0.186,
+ "hourly_shock_sd_min_max": [
+  0.074,
+  0.255
+ ],
+ "hourly_shock_kurtosis": 5.05,
+ "model_beats_naive_on_profile_%_of_months": 60.0,
+ "avg_coverage_of_daily_averages_%": 86.4,
+ "avg_abs_gap_hours_at_cap_pp": 14.3,
+ "gate_coverage_80_to_97": true,
+ "gate_cap_within_5pp": false
+}

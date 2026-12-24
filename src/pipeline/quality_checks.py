@@ -9,6 +9,8 @@ import sys
 
 import pandas as pd
 
+from src.valuation.settlement import settlements_by_month
+
 from .paths import CLEAN, REPORTS
 
 
@@ -18,6 +20,7 @@ def main() -> int:
     ddr = pd.read_parquet(CLEAN / "nse_ddr_monthly.parquet")
     nse = pd.read_parquet(CLEAN / "nse_futures_daily.parquet")
     mcx = pd.read_parquet(CLEAN / "mcx_futures_daily.parquet")
+    mcx_ddr = pd.read_parquet(CLEAN / "mcx_ddr_monthly.parquet")
     solar = pd.read_parquet(CLEAN / "solar_hourly_ist.parquet")
 
     hard, lines = [], []
@@ -57,12 +60,12 @@ def main() -> int:
     check("NSE DDR vs IEX daily-VWAP average (IEX is ~90% of volume)", gap.abs().mean() < 1.5,
           f"mean abs gap {gap.abs().mean():.2f}%, max {gap.abs().max():.2f}%", is_hard=False)
 
-    # ---- MCX: needs official DDR; until then compare expiry-day close with IEX simple mean
-    me = mcx[mcx.trade_date == mcx.expiry][["contract_month", "close"]].rename(columns={"contract_month": "month"})
-    y = monthly.merge(me, on="month")
-    gap2 = (y.close / y.mean_of_daily_mean - 1) * 100
-    check("MCX expiry close vs IEX simple monthly mean (proxy until MCX DDR file added)", False,
-          f"mean abs gap {gap2.abs().mean():.2f}%, max {gap2.abs().max():.2f}%: download MCX DDR to confirm", is_hard=False)
+    # ---- reconciliation: official MCX DDR vs its formula (simple within day, volume-weighted across days)
+    y = settlements_by_month(q, "mcp_rs_mwh", "mcv_mw").merge(mcx_ddr, on="month")
+    gap2 = (y.mcx / y.mcx_ddr - 1).abs() * 100
+    check("MCX DDR reproduced from IEX prices", gap2.max() < 0.1,
+          f"{len(y)} months, mean abs gap {gap2.mean():.3f}%, max {gap2.max():.3f}% "
+          f"(plain simple average: max {((y.simple / y.mcx_ddr - 1).abs() * 100).max():.1f}%)")
 
     # ---- solar
     check("Solar: hourly series covers futures period", solar.ts.min() <= pd.Timestamp("2025-07-01")

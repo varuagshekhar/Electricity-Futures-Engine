@@ -1,6 +1,6 @@
 # Data quality report
 
-Generated from data/clean on 2026-12-23 19:49.
+Generated from data/clean on 2026-12-24 11:50.
 
 | Result | Check | Detail |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ Generated from data/clean on 2026-12-23 19:49.
 | PASS | NSE: settled contracts have expiry-day rows | 16 of 16 contracts, data 2025-07-14 to 2026-11-30 |
 | PASS | MCX: settled contracts have expiry-day rows | 16 of 16 contracts, data 2025-07-10 to 2026-11-27 |
 | PASS | NSE DDR vs IEX daily-VWAP average (IEX is ~90% of volume) | mean abs gap 0.74%, max 2.44% |
-| WARN | MCX expiry close vs IEX simple monthly mean (proxy until MCX DDR file added) | mean abs gap 1.43%, max 6.37%: download MCX DDR to confirm |
+| PASS | MCX DDR reproduced from IEX prices | 16 months, mean abs gap 0.005%, max 0.018% (plain simple average: max 6.8%) |
 | WARN | Solar: hourly series covers futures period | 2022-04-01 05:00:00 to 2026-10-01 05:00:00 |
 
 ## Headline facts

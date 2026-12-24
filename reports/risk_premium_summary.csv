@@ -1,0 +1,7 @@
+exchange,horizon,contracts,mean_premium_%,median_%,sd_%,detectable_%,ci_low,ci_high,p_value,share_above,err_futures_%,err_model_%,err_last30_%
+MCX,day before delivery,16,1.036,-0.536,15.776,11.043,-6.196,8.722,0.796,50.0,10.865,14.302,15.519
+MCX,1 month before delivery,14,3.642,-6.555,28.245,21.136,-10.078,18.427,0.638,42.857,22.81,21.299,22.625
+MCX,2 months before delivery,6,-19.085,-13.875,15.164,17.333,-31.045,-8.728,0.027,0.0,19.085,24.024,16.444
+NSE,day before delivery,16,5.267,2.42,13.005,9.104,-0.906,11.416,0.126,62.5,9.509,10.327,10.482
+NSE,1 month before delivery,10,7.712,8.318,19.467,17.237,-3.769,19.013,0.242,70.0,16.424,11.078,13.159
+NSE,2 months before delivery,2,19.271,19.271,15.713,31.111,8.16,30.382,0.333,100.0,19.271,5.075,1.394

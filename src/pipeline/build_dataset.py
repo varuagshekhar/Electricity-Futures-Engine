@@ -7,6 +7,7 @@ Inputs  (data/Raw/...)                      Outputs (data/clean/...)
   nse_futures/*.csv (+ by_contract/)   ->  nse_futures_daily.parquet
   mcx_futures/*.csv                    ->  mcx_futures_daily.parquet
   nse_ddr/NSE_DDR_YYYY.csv             ->  nse_ddr_monthly.parquet
+  mcx_ddr/DueDateRate_*.xls           ->  mcx_ddr_monthly.parquet
   solar_nasa_power/*.csv               ->  solar_hourly_ist.parquet
 
 All timestamps are Indian Standard Time (IST), stored without a timezone.
@@ -151,6 +152,21 @@ def load_nse_ddr() -> pd.DataFrame:
     return pd.concat(frames).drop_duplicates("month").sort_values("month").reset_index(drop=True)
 
 
+# ---------------------------------------------------------------- MCX DDR
+def load_mcx_ddr() -> pd.DataFrame:
+    """MCX's 'xls' export is really an HTML table: Date (= expiry) | Commodity | Unit | Due Date Rate."""
+    rows = []
+    for f in sorted((RAW / "mcx_ddr").glob("DueDateRate_*.xls")):
+        for tr in re.findall(r"<tr>(.*?)</tr>", f.read_text(encoding="utf-8"), re.S):
+            cells = [c.strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+            if len(cells) == 4 and cells[1] == "ELECDMBL":
+                rows.append({"expiry": pd.to_datetime(cells[0], format="%m/%d/%Y %I:%M:%S %p"),
+                             "mcx_ddr": float(cells[3].replace(",", "")), "source_file": f.name})
+    d = pd.DataFrame(rows).drop_duplicates("expiry").sort_values("expiry").reset_index(drop=True)
+    d.insert(0, "month", d["expiry"].dt.to_period("M").dt.to_timestamp())
+    return d
+
+
 # ---------------------------------------------------------------- Solar
 def load_solar() -> pd.DataFrame:
     """NASA POWER hourly irradiance (UTC) -> IST clock hours + simple PV output per kWp."""
@@ -187,6 +203,7 @@ def main() -> None:
     print("NSE futures ...", flush=True); tables["nse_futures_daily"] = load_nse_futures()
     print("MCX futures ...", flush=True); tables["mcx_futures_daily"] = load_mcx_futures()
     print("NSE DDR ...", flush=True); tables["nse_ddr_monthly"] = load_nse_ddr()
+    print("MCX DDR ...", flush=True); tables["mcx_ddr_monthly"] = load_mcx_ddr()
     print("Solar ...", flush=True); tables["solar_hourly_ist"] = load_solar()
     for name, df in tables.items():
         df.to_parquet(CLEAN / f"{name}.parquet", index=False)
