@@ -1,0 +1,2 @@
+# Keep the exploratory notebook out of GitHub language statistics (its size is mostly embedded chart images)
+*.ipynb linguist-detectable=false
