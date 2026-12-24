@@ -18,6 +18,30 @@ def min_variance(x: np.ndarray, S: np.ndarray) -> np.ndarray:
     return np.linalg.lstsq(S0, x - x.mean(), rcond=None)[0]
 
 
+def min_variance_capped(x: np.ndarray, S: np.ndarray) -> np.ndarray:
+    """Least-variance h for two contracts with 0 <= h_i <= 1 and h_mcx + h_nse <= 1.
+
+    No shorting either exchange and no more futures than physical energy: a mix a treasury desk could
+    actually hold. The feasible set is a triangle, so the exact optimum is the unconstrained solution if it
+    lies inside, otherwise the best point on one of the three edges.
+    """
+    S0, x0 = S - S.mean(axis=0), x - x.mean()
+    C, b = S0.T @ S0 / len(x), S0.T @ x0 / len(x)
+    f = lambda h: h @ C @ h - 2 * b @ h
+    cands = [np.zeros(2), np.array([1.0, 0.0]), np.array([0.0, 1.0])]
+    try:
+        u = np.linalg.solve(C, b); cands.append(u)
+    except np.linalg.LinAlgError:
+        pass
+    for a, d in ((np.zeros(2), np.array([1.0, 0.0])), (np.zeros(2), np.array([0.0, 1.0])),
+                 (np.array([1.0, 0.0]), np.array([-1.0, 1.0]))):               # edges a + t d, t in [0, 1]
+        den = d @ C @ d
+        if den > 0:
+            cands.append(a + np.clip((b - C @ a) @ d / den, 0.0, 1.0) * d)
+    ok = [h for h in cands if (h >= -1e-12).all() and h.sum() <= 1 + 1e-12]
+    return min(ok, key=f).clip(0.0, 1.0)
+
+
 def cvar(loss: np.ndarray, alpha: float = 0.95) -> float:
     """Average loss in the worst (1 - alpha) share of scenarios."""
     k = max(1, int(np.ceil(round((1 - alpha) * len(loss), 9))))

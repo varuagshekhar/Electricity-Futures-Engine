@@ -51,3 +51,15 @@ def test_backtest_sanity_flat_user_hedged_almost_fully_by_mcx():
     for sample in ("live", "replay"):
         assert s[sample, "flat", "1:1 MCX"] > 80
         assert s[sample, "flat", "1:1 MCX"] > s[sample, "solar", "1:1 MCX"]
+
+
+def test_capped_mix_respects_limits_and_matches_unconstrained_inside():
+    from src.hedging.optimiser import min_variance, min_variance_capped
+    rng = np.random.default_rng(1)
+    S = rng.normal(5000, 800, (4000, 2)); S[:, 1] = 0.6 * S[:, 0] + 0.4 * S[:, 1]
+    for x in (0.3 * S[:, 0] + 0.2 * S[:, 1] + rng.normal(0, 50, 4000),      # optimum inside the box
+              2.5 * S[:, 0] - 1.5 * S[:, 1]):                              # optimum far outside
+        h, u = min_variance_capped(x, S), min_variance(x, S)
+        assert (h >= -1e-9).all() and (h <= 1 + 1e-9).all() and h.sum() <= 1 + 1e-6
+        if (u >= 0).all() and u.sum() <= 1:
+            assert np.allclose(h, u, atol=1e-4)

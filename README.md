@@ -24,6 +24,8 @@ measures how much price risk the futures really remove, and for whom.
    to 66%, and a solar-hours contract would raise the solar plant's figure from 57% to 76%.
 4. **Simple beat clever.** Simulation-optimised mixes of both contracts did worse on real months than the right contract one-for-one,
    and needed impractical positions (for the evening buyer, 2.4 MWh of futures per MWh used, long one exchange and short the other).
+   Capping positions at 0-1 MWh fixes the evening case (17% -> 38%, equal to MCX one-for-one) but not the solar case (32% -> 35%),
+   where the model's hedge ratio itself is wrong.
 5. **No detectable risk premium** just before delivery: +1.0% on MCX (95% range -6.2% to +8.7%), +5.3% on NSE (-0.9% to +11.4%).
 
 "Price surprise" is the realised price minus the price expected the day before delivery, measured as a root mean square.

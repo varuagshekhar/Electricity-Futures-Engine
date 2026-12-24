@@ -81,7 +81,7 @@ def extra_checks(live: pd.DataFrame, profiles: pd.DataFrame) -> dict[str, pd.Dat
     out["split_april_2026"] = pd.DataFrame(rows)
 
     rows = []                                                   # H: optimised position sizes
-    for (u, st), g in live[live.strategy.isin(["Best mix", "Cost-at-risk mix"])].groupby(["user", "strategy"]):
+    for (u, st), g in live[live.strategy.isin(["Best mix", "Capped mix", "Cost-at-risk mix"])].groupby(["user", "strategy"]):
         gross = g.h_mcx.abs() + g.h_nse.abs()
         rows.append({"user": u, "strategy": st, "gross_mean": gross.mean(), "gross_max": gross.max(),
                      "net_mean": (g.h_mcx + g.h_nse).mean(), "opposite_sign_months": int((np.sign(g.h_mcx) * np.sign(g.h_nse) < 0).sum()),

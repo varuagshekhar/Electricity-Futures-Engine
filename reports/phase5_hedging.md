@@ -80,3 +80,16 @@ The exchanges were close to interchangeable until the settlements split; afterwa
 
 **Position sizes of the optimised mixes** (`hedge_robustness_position_size.csv`). Evening buyer: gross 2.4 MWh of futures
 per MWh on average (max 4.0), opposite positions in 10 of 16 months. Solar plant: opposite positions in all 16 months.
+
+**Capped mix** (`Capped mix` in `hedge_backtest_summary.csv`). Least-variance mix with 0 <= h_mcx, h_nse <= 1 and
+h_mcx + h_nse <= 1, solved exactly (`optimiser.min_variance_capped`). Share removed, live months:
+
+| User | One-for-one (better) | Free mix | Capped mix | Capped positions (mean MCX / NSE) |
+| --- | --- | --- | --- | --- |
+| 24x7 factory | 87% | 66% | 73% | 0.61 / 0.39 |
+| Two-shift factory | 60% | 58% | 59% | 0.14 / 0.80 |
+| Evening buyer | 39% | 17% | 38% | 0.92 / 0.06 |
+| Solar plant | 57% | 32% | 35% | 0.00 / 0.59 |
+
+Oversized long-short positions explain the evening buyer's loss; for the solar plant the model's hedge ratio is the problem.
+Inside the simulations the capped mix is worse than the free mix (evening SD Rs 504 vs 309/MWh); on real months it is better.

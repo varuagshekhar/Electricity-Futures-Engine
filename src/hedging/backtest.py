@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 
-from src.hedging.optimiser import cvar, min_cvar, min_variance
+from src.hedging.optimiser import cvar, min_cvar, min_variance, min_variance_capped
 from src.hedging.profiles import SELLERS, USERS, solar_shape, user_price, weights
 from src.model.cap_regime import CapRegimePriceModel
 from src.model.price_model import prepare_hourly
@@ -33,7 +33,7 @@ from src.valuation.settlement import mcx_settlement, nse_settlement, settlements
 
 N_SCEN = 2000
 RHO = 0.7                 # Phase 4 value, calibrated on pre-launch data
-STRATEGIES = ["No hedge", "1:1 MCX", "1:1 NSE", "Best MCX", "Best NSE", "Best mix", "Cost-at-risk mix"]
+STRATEGIES = ["No hedge", "1:1 MCX", "1:1 NSE", "Best MCX", "Best NSE", "Best mix", "Capped mix", "Cost-at-risk mix"]
 
 
 def level_errors(simple: pd.Series, params: dict) -> pd.Series:
@@ -69,7 +69,7 @@ def hedge_ratios(x, S, seller) -> dict:
     z = np.zeros(2)
     return {"No hedge": z, "1:1 MCX": np.array([1.0, 0.0]), "1:1 NSE": np.array([0.0, 1.0]),
             "Best MCX": np.r_[min_variance(x, S[:, :1]), 0.0], "Best NSE": np.r_[0.0, min_variance(x, S[:, 1:])],
-            "Best mix": min_variance(x, S), "Cost-at-risk mix": min_cvar(x, S, seller)}
+            "Best mix": min_variance(x, S), "Capped mix": min_variance_capped(x, S), "Cost-at-risk mix": min_cvar(x, S, seller)}
 
 
 def one_month(df, solar, month, F, S_real, errors, sample, asof=None, seed=42) -> tuple[list[dict], dict]:

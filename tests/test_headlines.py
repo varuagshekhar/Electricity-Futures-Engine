@@ -16,7 +16,8 @@ def test_hedge_numbers():
             ("evening", "1:1 MCX"): 39, ("evening", "1:1 NSE"): 17, ("solar", "1:1 MCX"): 19, ("solar", "1:1 NSE"): 57,
             ("flat", "Best mix"): 66, ("two_shift", "Best mix"): 58, ("evening", "Best mix"): 17, ("solar", "Best mix"): 32,
             ("flat", "Cost-at-risk mix"): 64, ("two_shift", "Cost-at-risk mix"): 57, ("evening", "Cost-at-risk mix"): 14,
-            ("solar", "Cost-at-risk mix"): 34}
+            ("solar", "Cost-at-risk mix"): 34,
+                ("flat", "Capped mix"): 73, ("two_shift", "Capped mix"): 59, ("evening", "Capped mix"): 38, ("solar", "Capped mix"): 35}
     for k, v in want.items():
         assert s.loc[k, "removed_%"] == pytest.approx(v, abs=0.51) and f"{v}%" in PAPER, k
     for u, v in {"flat": 746, "two_shift": 677, "evening": 865, "solar": 628}.items():
